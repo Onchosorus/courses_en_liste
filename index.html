@@ -444,7 +444,7 @@ function fit(){for(const b of $('map').querySelectorAll('.s:not(.plus)')){const 
   do i.style.fontSize=f+'px';while((i.scrollWidth>w+1||i.scrollHeight>t+1||i.offsetWidth>w+1||i.offsetHeight>t+1)&&--f>8)}}
 
 const sub=(i,w)=>{const a=[];if(i.note)a.push(`<small>${esc(i.note)}</small>`);
-  if(!i.shelf)a.push('<small class="g">Rayon à définir</small>');else if(!i.sure)a.push(`<small class="g">${w?esc(shelf(i.shelf).name)+', ':'Rayon '}à confirmer</small>`);else if(w)a.push(`<small>${esc(shelf(i.shelf).name)}</small>`);return a.join('')};
+  if(!i.shelf)a.push('<small class="g">Rayon à définir</small>');else if(w)a.push(`<small>${esc(shelf(i.shelf).name)}</small>`);return a.join('')};
 const more=i=>`<button class="more" data-a="item" data-i="${esc(i.id)}" aria-label="Modifier ${esc(i.name)}">⋯</button>`;
 const buy=i=>{const l=S.list[i.id];return `<div class="row ${l.done?'ok':''}"><label><input type="checkbox" data-a="done" data-i="${esc(i.id)}" ${l.done?'checked':''}><span>${esc(i.name)}${sub(i)}</span></label>${l.q>1?`<span class="qty">× ${l.q}</span>`:''}${more(i)}</div>`};
 const cat=i=>{const l=S.list[i.id],d=esc(i.id);return `<div class="row"><label><input type="checkbox" data-a="in" data-i="${d}" ${l?'checked':''}><span>${esc(i.name)}${sub(i,1)}</span></label>${l?`<div class="st"><button data-a="dec" data-i="${d}" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="1" value="${l.q}" data-a="qty" data-i="${d}" aria-label="Quantité de ${esc(i.name)}"><button data-a="inc" data-i="${d}" aria-label="Plus">+</button></div>`:''}${more(i)}</div>`};
@@ -470,7 +470,7 @@ function panel(){
     const s=shelf(sel),u=`<button data-a="undo" ${past.length?'':'disabled'}>Annuler</button>`;
     if(s){const l=S.items.filter(i=>i.shelf===sel).sort(az);
       h=`<label>Nom du rayon<input id="sn" value="${esc(s.name)}" autocomplete="off"></label><div class="bt">${u}<button class="r" data-a="rm">Supprimer</button></div>`
-       +(`<div class="hd"><h2>Articles rangés ici (${l.length})</h2></div>`+l.map(i=>`<div class="row"><label data-a="item" data-i="${esc(i.id)}"><span>${esc(i.name)}${i.sure?'':'<small class="g">Rayon à confirmer</small>'}</span></label>${more(i)}</div>`).join(''))}
+       +(`<div class="hd"><h2>Articles rangés ici (${l.length})</h2></div>`+l.map(i=>`<div class="row"><label data-a="item" data-i="${esc(i.id)}"><span>${esc(i.name)}</span></label>${more(i)}</div>`).join(''))}
     else{const l=S.items.filter(i=>!i.shelf).sort(az);
       h=`<p>Glisse une allée pour l’intercaler ailleurs, y compris dans une autre série. Touche + pour en ajouter une, touche une allée pour la renommer.</p><p>« Trier les articles » les range d’après le nom des allées, sans toucher à ceux que tu as placés toi-même.</p><div class="bt"><button class="k" data-a="tri">Trier les articles</button>${u}<button data-a="sav">Sauvegarde</button></div>`
        +(l.length?`<div class="hd"><h2>Articles sans rayon (${l.length})</h2></div>`+l.map(i=>`<div class="row"><label><span>${esc(i.name)}</span></label><button data-a="pick" data-i="${esc(i.id)}">Placer</button></div>`).join(''):'')}
@@ -525,7 +525,7 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('[data-s]');
   if(s&&pick){const id=pick,n=shelf(s.dataset.s).name;pick=null;commit(()=>place(id,s.dataset.s));return toast(`${item(id).name} : ${n}`,1)}
   if(s&&mode==='course'){sel=sel===s.dataset.s?null:s.dataset.s;return draw(1)}
-  if(e.target.id==='map'&&sel&&!pick&&!dragged){sel=null;draw(1)}});
+  if(fond&&e.target.id==='map'&&sel&&!pick){sel=null;draw(1)}});
 $('panel').addEventListener('change',e=>{const t=e.target,id=t.dataset.i;
   if(t.id==='sn'){const n=t.value.trim();if(n)commit(()=>{S.touched=true;shelf(sel).name=n})}
   if(t.dataset.a==='done')commit(()=>S.list[id].done=t.checked);
@@ -535,7 +535,7 @@ $('q').addEventListener('input',()=>{panel();$('panel').scrollTop=0});
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const n=norm($('q').value),x=S.items.find(i=>norm(i.name)===n);if(!n)return;
   if(x){if(!S.list[x.id])commit(()=>S.list[x.id]={q:1,done:false})}else if(!S.items.some(i=>norm(i.name+' '+i.note).includes(n)))addNew();else $('q').blur()});
 
-let drag=null,dragged=false;
+let drag=null,dragged=false,fond=false; // fond : l'appui a commencé hors d'une allée (Firefox attribue au plan le clic d'une allée)
 function swap(a,b){const x=S.shelves.indexOf(a),y=S.shelves.indexOf(b);[a.ser,b.ser]=[b.ser,a.ser];S.shelves[x]=b;S.shelves[y]=a;S.touched=true}
 // Où tomberait l'allée glissée : sa série et son rang
 function aim(e){const r=$('map').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*H;
@@ -543,7 +543,7 @@ function aim(e){const r=$('map').getBoundingClientRect(),x=(e.clientX-r.left)/r.
   return {k,i:Math.max(0,Math.min(n-1,Math.floor((s.col?y-s.y:x-s.x)/len*n)))}}
 function room(to){const M=[...$('map').children];for(const k in SER){const row=S.shelves.filter(s=>s.ser===k&&s!==drag.s);if(k===to.k)row.splice(to.i,0,drag.s);
   row.forEach((s,i)=>{if(s!==drag.s)M.find(x=>x.dataset.s===s.id).style.cssText=slots(k,row.length,i,true)});M.find(x=>x.dataset.k===k).style.cssText=slots(k,row.length,row.length,true)}}
-$('map').addEventListener('pointerdown',e=>{dragged=false;if(mode!=='plan'||pick||!e.isPrimary)return;
+$('map').addEventListener('pointerdown',e=>{dragged=false;fond=e.target.id==='map';if(mode!=='plan'||pick||!e.isPrimary)return;
   const el=e.target.closest('[data-s]');if(!el)return;drag={el,s:shelf(el.dataset.s),px:e.clientX,py:e.clientY,to:null};$('map').setPointerCapture(e.pointerId)});
 $('map').addEventListener('pointermove',e=>{if(!drag)return;const X=e.clientX-drag.px,Y=e.clientY-drag.py;if(!dragged&&Math.hypot(X,Y)<6)return;
   if(!dragged){dragged=true;drag.el.classList.add('drag');$('map').classList.add('moving')}

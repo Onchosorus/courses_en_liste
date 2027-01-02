@@ -85,39 +85,40 @@ dialog label{display:block;margin-top:12px}textarea{padding:10px;min-height:130p
 <label>Rayon<select id="fs"></select></label>
 <label>Fréquence<select id="fr"><option value="">Habituel</option><option value="1">Ponctuel</option></select></label>
 <div class="bt"><button class="k" value="ok">Enregistrer</button><button value="map">Choisir sur le plan</button><button value="no" formnovalidate>Fermer</button><button class="r" value="del">Supprimer</button></div></form></dialog>
+<dialog id="vid" aria-labelledby="vt"><h2 id="vt"></h2><p id="vp"></p><div class="bt" id="vb"></div></dialog>
 <dialog id="sav"><form method="dialog"><h2>Sauvegarde</h2><p>Ce texte contient ton plan, tes articles et ta liste. Copie-le pour le garder ou le transférer, ou colle une sauvegarde ici puis restaure.</p>
 <textarea id="ft" aria-label="Texte de sauvegarde" spellcheck="false"></textarea>
 <div class="bt"><button type="button" class="k" id="cp">Copier</button><button value="imp">Restaurer</button><button value="no">Fermer</button></div></form></dialog>
-<script>const BASE={v:3,
+<script>const BASE={v:4,
 shelves:[
 {"id": "beurre", "name": "Beurre", "ser": "fond"},
 {"id": "boucherie", "name": "Boucherie", "ser": "fond"},
 {"id": "poisson", "name": "Poisson", "ser": "fond"},
 {"id": "surg-from", "name": "Surgelé - Fromage", "ser": "milieu"},
 {"id": "desserts", "name": "Desserts", "ser": "milieu"},
-{"id": "pizza-viande", "name": "Pizza - pâtes à tarte - viande", "ser": "milieu"},
+{"id": "pizza-viande", "name": "Pizza - Pâtes à tarte - Viande", "ser": "milieu"},
 {"id": "bio", "name": "Bio", "ser": "milieu"},
 {"id": "fruits", "name": "Fruits", "ser": "milieu"},
 {"id": "legumes", "name": "Légumes", "ser": "milieu"},
 {"id": "m7", "name": "Nouveau rayon", "ser": "milieu"},
-{"id": "pain-lait", "name": "Pain Lait Crème Œufs", "ser": "bas"},
-{"id": "cafe-the", "name": "Café thé confiture", "ser": "bas"},
-{"id": "bonbons-cereales", "name": "Bonbons choco biscottes céréales", "ser": "bas"},
-{"id": "biscuits", "name": "Biscuits compotes", "ser": "bas"},
-{"id": "condiments", "name": "Condiments - Farines Sucres", "ser": "bas"},
-{"id": "pates-riz", "name": "Pâtes riz épices soupes", "ser": "bas"},
-{"id": "conserves", "name": "Conserves - Produits du Monde", "ser": "bas"},
+{"id": "pain-lait", "name": "Pain - Lait - Crème - Œufs", "ser": "bas"},
+{"id": "cafe-the", "name": "Café - Thé - Confiture", "ser": "bas"},
+{"id": "bonbons-cereales", "name": "Bonbons - Choco - Biscottes - Céréales", "ser": "bas"},
+{"id": "biscuits", "name": "Biscuits - Compotes", "ser": "bas"},
+{"id": "condiments", "name": "Condiments - Farines - Sucres", "ser": "bas"},
+{"id": "pates-riz", "name": "Pâtes - Riz - Épices - Soupes", "ser": "bas"},
+{"id": "conserves", "name": "Conserves - Produits du monde", "ser": "bas"},
 {"id": "hygiene", "name": "Hygiène", "ser": "bas"},
 {"id": "droguerie", "name": "Droguerie", "ser": "bas"},
-{"id": "pq", "name": "PQ Sopalin", "ser": "bas"},
+{"id": "pq", "name": "PQ - Sopalin", "ser": "bas"},
 {"id": "vin", "name": "Vin", "ser": "droite"},
 {"id": "biere", "name": "Bière", "ser": "droite"},
-{"id": "apero", "name": "Gâteaux apéro - Alcool Fort", "ser": "droite"},
-{"id": "sodas", "name": "Sodas Jus Sirops", "ser": "droite"},
+{"id": "apero", "name": "Gâteaux apéro - Alcool fort", "ser": "droite"},
+{"id": "sodas", "name": "Sodas - Jus - Sirops", "ser": "droite"},
 {"id": "bricolage", "name": "Bricolage", "ser": "droite"},
 {"id": "promos", "name": "Promotions", "ser": "droite"},
-{"id": "vaisselle", "name": "Vaisselle Électroménager", "ser": "droite"},
-{"id": "papeterie", "name": "Papetterie Jouets Sports", "ser": "droite"}],
+{"id": "vaisselle", "name": "Vaisselle - Électroménager", "ser": "droite"},
+{"id": "papeterie", "name": "Papeterie - Jouets - Sports", "ser": "droite"}],
 items:[
 {"id": "mouchoirs", "name": "Mouchoirs", "note": "boîte", "shelf": "pq", "sure": false, "rare": false},
 {"id": "limonade", "name": "Limonade", "note": "", "shelf": "sodas", "sure": true, "rare": false},
@@ -404,14 +405,18 @@ function clean(d){ // vérifie une sauvegarde avant de l'accepter
   o.items=d.items.map(i=>({id:String(i.id),name:String(i.name),note:String(i.note||''),shelf:ids.has(i.shelf)?i.shelf:null,sure:!!i.sure,rare:typeof i.rare==='boolean'?i.rare:!!BASE.items.find(b=>b.id===String(i.id))?.rare}));
   for(const i of o.items){const l=d.list[i.id];if(l)o.list[i.id]={q:Math.max(1,num(l.q,1)),done:!!l.done}}
   return o}
+// noms de la v3, remis au propre en v4 (majuscules, tirets) sauf si l'allée a été renommée
+const V3={"pizza-viande": "Pizza - pâtes à tarte - viande", "pain-lait": "Pain Lait Crème Œufs", "cafe-the": "Café thé confiture", "bonbons-cereales": "Bonbons choco biscottes céréales", "biscuits": "Biscuits compotes", "condiments": "Condiments - Farines Sucres", "pates-riz": "Pâtes riz épices soupes", "conserves": "Conserves - Produits du Monde", "pq": "PQ Sopalin", "apero": "Gâteaux apéro - Alcool Fort", "sodas": "Sodas Jus Sirops", "vaisselle": "Vaisselle Électroménager", "papeterie": "Papetterie Jouets Sports"};
+const key=s=>words(s).join(' ');
 function upgrade(d){ // nouvelle version du plan de base : garde ce qui a été réglé à la main
   if(d.base>=BASE.v)return d;
   if(d.base<3){ // v3 : le vrai plan d'Elven remplace l'ancien ; ce qui a été placé à la main suit le nom de l'allée
-    const on=new Map(d.shelves.map(s=>[s.id,norm(s.name)])),nn=new Map(BASE.shelves.map(s=>[norm(s.name),s.id])),b=new Map(BASE.items.map(i=>[i.id,i]));
+    const on=new Map(d.shelves.map(s=>[s.id,key(s.name)])),nn=new Map(BASE.shelves.map(s=>[key(s.name),s.id])),b=new Map(BASE.items.map(i=>[i.id,i]));
     for(const i of d.items){const k=nn.get(on.get(i.shelf)),hand=i.sure&&V2[i.id]!==i.shelf,o=b.get(i.id);
       if(hand&&k)i.shelf=k;else if(o){i.shelf=o.shelf;i.sure=o.sure}else{i.shelf=k||guess(i,BASE.shelves);i.sure=false}}
     d.shelves=copy(BASE.shelves);d.touched=false}
   if(!d.touched)d.shelves=copy(BASE.shelves);
+  else if(d.base<4)for(const s of d.shelves)if(V3[s.id]&&key(s.name)===key(V3[s.id]))s.name=BASE.shelves.find(b=>b.id===s.id).name;
   const ids=new Set(d.shelves.map(s=>s.id)),by=new Map(d.items.map(i=>[i.id,i]));
   for(const b of BASE.items){const i=by.get(b.id);if(!i){if(!d.gone.includes(b.id))d.items.push(copy(b))}else if(!i.sure&&ids.has(b.shelf)){i.shelf=b.shelf;i.sure=b.sure}}
   for(const i of d.items)if(!ids.has(i.shelf))i.shelf=null;
@@ -468,7 +473,7 @@ function panel(){
     if(n){const r=S.items.filter(i=>norm(i.name+' '+i.note).includes(n)).sort((a,b)=>norm(b.name).startsWith(n)-norm(a.name).startsWith(n)||az(a,b));
       h=r.map(cat).join('');if(!S.items.some(i=>norm(i.name)===n))h+=`<div class="bt"><button class="k" data-a="new">Ajouter « ${esc(q.trim())} »</button></div>`}
     else{const o=S.items.filter(i=>!S.list[i.id]).sort(az);
-      h=`<div class="hd"><h2>À acheter (${L.length})</h2></div>`+(L.map(cat).join('')||'<p>Rien pour l’instant.</p>')+[['hab','Habituels',o.filter(i=>!i.rare)],['rar','Ponctuels',o.filter(i=>i.rare)]].map(([k,t,l])=>`<div class="hd"><h2><button class="fold" data-a="fold" data-i="${k}" aria-expanded="${!folded[k]}">${t} (${l.length})</button></h2></div>`+(folded[k]?'':l.map(cat).join(''))).join('')}
+      h=`<div class="hd"><h2>À acheter (${L.length})</h2>${L.length?'<button class="r" data-a="vider">Vider toute la liste</button>':''}</div>`+(L.map(cat).join('')||'<p>Rien pour l’instant.</p>')+[['hab','Habituels',o.filter(i=>!i.rare)],['rar','Ponctuels',o.filter(i=>i.rare)]].map(([k,t,l])=>`<div class="hd"><h2><button class="fold" data-a="fold" data-i="${k}" aria-expanded="${!folded[k]}">${t} (${l.length})</button></h2></div>`+(folded[k]?'':l.map(cat).join(''))).join('')}
   }else{
     const s=shelf(sel),u=`<button data-a="undo" ${past.length?'':'disabled'}>Annuler</button>`;
     if(s){const l=S.items.filter(i=>i.shelf===sel).sort(az);
@@ -520,6 +525,12 @@ const A={
   clear(){commit(()=>{for(const k in S.list)if(S.list[k].done)delete S.list[k]});toast('Articles pris retirés de la liste',1)},
   add(k){const id=uid('s');commit(()=>{S.touched=true;S.shelves.push({id,name:'Nouveau rayon',ser:k});sel=id});$('sn').focus();$('sn').select()},
   rm(){const s=shelf(sel);commit(()=>{S.touched=true;S.shelves=S.shelves.filter(x=>x!==s);for(const i of S.items)if(i.shelf===s.id){i.shelf=null;i.sure=false}sel=null});toast(`${s.name} supprimé`,1)},
+  vider(){const n=listed().length;$('vt').textContent='Vider toute la liste ?';
+    $('vp').textContent=`${n} article${n>1?'s':''} à acheter, déjà pris compris. Ils resteront dans Habituels et Ponctuels.`;
+    $('vb').innerHTML='<button data-a="vnon">Annuler</button><button class="r" data-a="vider2">Continuer</button>';$('vid').showModal()},
+  vider2(){$('vt').textContent='Es-tu vraiment sûr ?';$('vp').textContent='Les quantités et les coches seront effacées.';
+    $('vb').innerHTML='<button class="r" data-a="vider3">Oui, tout vider</button><button class="k" data-a="vnon">Annuler</button>';$('vb').lastChild.focus()},
+  vider3(){$('vid').close();commit(()=>S.list={});toast('Liste vidée',1)},vnon(){$('vid').close()},
   sav(){$('ft').value=JSON.stringify(S);$('cp').textContent='Copier';$('sav').returnValue='';$('sav').showModal()}
 };
 document.addEventListener('click',e=>{
